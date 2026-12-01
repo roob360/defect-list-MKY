@@ -704,7 +704,7 @@ function render(){
   var kPrev=S.drawn,kNow=kunciLayar(),sy=window.pageYOffset||0;
   if(kPrev&&kPrev!==kNow)SCR[kPrev]=sy;if(!S.user)SCR={};
   document.body.classList.toggle('wide',!!(S.paket&&S.user&&(S.view==='form'||S.view==='verif'||S.view==='perbaikan'||S.view==='memo')&&desk()));
-  document.body.classList.toggle('bento',!!(S.paket&&S.user&&((S.view==='rekap'&&canEdit())||(S.view==='kelola'&&isAdmin()))&&desk()));
+  document.body.classList.toggle('bento',!!(S.paket&&S.user&&((S.view==='rekap'&&bisaRekap())||(S.view==='kelola'&&isAdmin()))&&desk()));
   setHead();setDock();
   if(!S.paket)renderPick();else if(!S.user)renderLogin();else renderMain();
   var key=!S.paket?'pick':!S.user?'login':S.view+(S.view==='form'?':'+S.sel.r:'');
@@ -1400,7 +1400,7 @@ function rekapBentoHtml(){
   var fg=function(x){return !S.rkG||x===S.rkG};
   var rooms=[];T.forEach(function(g){if(!fg(g.nama))return;g.lantai.forEach(function(l){l.ruangan.forEach(function(r){rooms.push({g:g.nama,l:l.nama,r:r})})})});
   var tot={total:0,open:0,proses:0,close:0};rooms.forEach(function(o){['total','open','proses','close'].forEach(function(k){tot[k]+=o.r[k]||0})});
-  var all=(S.all||[]).filter(function(d){return fg(d.gedung)}),siap=(S.siap||[]).filter(function(d){return fg(d.gedung)});
+  var all=(S.all||[]).filter(function(d){return fg(d.gedung)}),siap=(isPPK()?all.filter(function(d){return d.siap}):(S.siap||[]).filter(function(d){return fg(d.gedung)}));   // PPK tidak memuat antrean: dihitung dari semua temuan
   var p=function(n){return tot.total?n/tot.total*100:0},pc=Math.round(p(tot.close));
   var muat='<div class="rknote">'+(S.allErr?'Gagal memuat.':'Memuat...')+'</div>';
   h='<div class="bhead"><div><h1>Rekap</h1><div class="bsub">'+esc(S.rkG||'Semua gedung')+' &middot; '+esc(S.paket.nama)+'</div></div><div class="bact"><button type="button" class="btn sec sm" data-act="xlsx">'+'Unduh Excel</button><button type="button" class="btn sm" data-act="pdfbidang">'+'Cetak</button></div></div><div class="bgrid">';
