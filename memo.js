@@ -78,15 +78,15 @@
   /* Tombol Memo berwarna menurut keadaan: kuning bergaris putus = belum dinaikkan; selebihnya sama dengan warna status memo. */
   function kartuTombol(d, label) {
     if (d.memoId) return '<button type="button" class="pill memo ' + stKartu(d.memoStatus) + '" data-act="memobuka" data-d="' + esc(d.id) + '">' + C.ic('memo') + (label || 'Memo') + '</button>';
-    if (bisaNaik(d)) return '<button type="button" class="pill memo m-belum" data-act="memobuka" data-d="' + esc(d.id) + '">' + C.ic('memo') + 'Memo</button>';
+    if (bisaNaik(d)) return '<button type="button" class="pill memo m-belum" data-act="memobuka" data-d="' + esc(d.id) + '">' + 'Memo</button>';
     return '';
   }
   function setelanHtml() {
     var u = C.S.user, h = '', n = jumlahPerlu();
     if (!u) return '';
-    if (C.canEdit() || C.isPJ()) h += '<button type="button" class="btn sec" data-act="memolist">' + C.ic('memo') + 'Memo' + (n ? ' (' + n + ')' : '') + '</button>';
-    if (u.qc === 'YA') h += '<button type="button" class="btn sec" data-act="ttd">' + C.ic('ubah') + 'Tanda tangan</button>';
-    if (C.isAdmin()) h += '<button type="button" class="btn sec" data-act="ttdqc">' + C.ic('ubah') + 'Tanda tangan QC</button>';
+    if (C.canEdit() || C.isPJ()) h += '<button type="button" class="btn sec" data-act="memolist">' + 'Memo' + (n ? ' (' + n + ')' : '') + '</button>';
+    if (u.qc === 'YA') h += '<button type="button" class="btn sec" data-act="ttd">' + 'Tanda tangan</button>';
+    if (C.isAdmin()) h += '<button type="button" class="btn sec" data-act="ttdqc">' + 'Tanda tangan QC</button>';
     return h ? '<div class="btnrow">' + h + '</div>' : '';
   }
 
@@ -145,7 +145,7 @@
       '<section class="group"><div class="list">' + area('mAkt', 'Kondisi aktual', v.aktual, 'Jelaskan kondisi di lapangan') + area('mSeh', 'Kondisi seharusnya', v.seharusnya, 'Rujukan SNI, spesifikasi, atau standar') + '</div></section>' + '<div class="note" style="padding:0">Kondisi aktual diisi dari temuan. Boleh dikembangkan; hanya berlaku di site memo, uraian temuan tidak berubah.</div>' +
       (fotos ? '<section class="group"><div class="list"><div class="row"><span class="lbl">Foto before di memo (' + v.foto.length + ' dari 4)</span><div class="mfotos">' + fotos + '</div></div></div></section>' : '<div class="note" style="padding:0">Temuan ini belum punya foto before.</div>') +
       (s.qc.sayaBisaMengesahkan ? '<label class="mchk big"><input type="checkbox" id="mSah"' + (v.sahkan ? ' checked' : '') + '><span>Langsung sahkan dan beri nomor (Anda QC bidang ini)</span></label>' : '') +
-      (m.mode === 'ubah' ? '<div class="gap"><button type="button" class="btn" data-act="memoubahsimpan">Simpan</button><button type="button" class="btn sec" data-act="memokembaliubah">Batal</button></div></div></div>' : '<div class="gap"><button type="button" class="btn" data-act="memolanjut">' + C.ic('memo') + 'Lanjut</button><button type="button" class="btn sec" data-act="mtutup">Batal</button></div></div></div>');
+      (m.mode === 'ubah' ? '<div class="gap"><button type="button" class="btn" data-act="memoubahsimpan">Simpan</button><button type="button" class="btn sec" data-act="memokembaliubah">Batal</button></div></div></div>' : '<div class="gap"><button type="button" class="btn" data-act="memolanjut">' + 'Lanjut</button><button type="button" class="btn sec" data-act="mtutup">Batal</button></div></div></div>');
   }
   function bacaForm(m) {
     var v = m.v, g = function (id) { var e = $(id); return e ? e.value : null; };
@@ -195,7 +195,7 @@
   function muatHtml() {
     var b = function (w, h) { return '<div class="sk" style="width:' + w + ';height:' + h + 'px;border-radius:12px"></div>'; };
     return '<div class="ov mpage" data-act="modalbg"><div class="sheet msheet" role="dialog" aria-label="Memuat memo">' +
-      '<div class="mtop"><button type="button" class="mback" data-act="mtutup" aria-label="Tutup"><span class="hp">&lsaquo; Kembali</span><span class="lb">' + C.ic('x') + '</span></button><h2>Site memo</h2></div>' +
+      '<div class="mtop"><button type="button" class="btn-ic mback" data-act="mtutup" aria-label="Tutup">' + C.ic('x') + '</button><h2>Site memo</h2></div>' +
       b('60%', 24) + b('100%', 64) + b('100%', 280) + b('100%', 48) + '</div></div>';
   }
   async function buka(id) {
@@ -300,12 +300,12 @@
       var b = r.bisa[s];
       if (r.ttd[s] || !b || !b.ok) return;
       if (b.kandidat && b.kandidat.length > 1) pilih += '<select id="mQid_' + s + '" class="mqid" aria-label="Tanda tangan siapa">' + b.kandidat.map(function (k) { return '<option value="' + esc(k.qid) + '">' + esc(k.nama) + '</option>'; }).join('') + '</select>';
-      aksi += perluTtd ? '<button type="button" class="btn" data-act="ttd">' + C.ic('ubah') + 'Unggah tanda tangan</button>' : '<button type="button" class="btn" data-act="memosah" data-s="' + s + '">' + C.ic('centang') + LBL_AKSI[s] + '</button>';
+      aksi += perluTtd ? '<button type="button" class="btn" data-act="ttd">' + 'Unggah tanda tangan</button>' : '<button type="button" class="btn" data-act="memosah" data-s="' + s + '">' + LBL_AKSI[s] + '</button>';
     });
     if (bisaPeriksa) aksi += '<button type="button" class="btn bad" data-act="memotolak">Tolak</button>';
     aksi += '<button type="button" class="btn sec" data-act="memopratinjau">' + C.ic('memo') + 'Pratinjau</button>';
     return '<div class="ov mpage" data-act="modalbg"><div class="sheet msheet' + (periksa ? ' periksa' : '') + '" role="dialog" aria-label="Site memo">' +
-      '<div class="mtop"><button type="button" class="mback" data-act="mtutup" aria-label="Tutup"><span class="hp">&lsaquo; Kembali</span><span class="lb">' + C.ic('x') + '</span></button>' +
+      '<div class="mtop"><button type="button" class="btn-ic mback" data-act="mtutup" aria-label="Tutup">' + C.ic('x') + '</button>' +
       '<h2>' + (d.noMemo ? 'SM ' + esc(pendek(d.noMemo)) : 'Draf site memo') + '</h2><button type="button" class="mlain" data-act="memolainnya" aria-label="Aksi lain">&#8943;</button></div>' +
       '<div class="meta"><span class="tag ' + stCls(d.status) + '">' + esc(STAT[d.status] || d.status) + '</span>' + (df.tingkat ? '<span class="tag ' + esc(String(df.tingkat).toLowerCase()) + '">' + esc(df.tingkat) + '</span>' : '') + '<span class="tag">' + esc(d.bidang) + '</span></div>' +
       (d.noMemo ? '<div class="note mono mnomor">' + esc(d.noMemo) + '</div>' : '') +
@@ -396,7 +396,7 @@
     var isi = C.isAdmin() ? blok('Memo berjalan', all.filter(function (x) { return x.status !== 'CLOSE'; })) + blok('Close', tutup) : blok('Perlu tindakan Anda', ps) + blok('Berjalan', lain) + blok('Close', tutup);
     return '<div class="ov" data-act="modalbg"><div class="sheet gap" role="dialog" aria-label="Daftar memo"><div class="grab" aria-hidden="true"></div><h2>Memo</h2>' +
       (D.daftar === null ? '<div class="note" style="padding:0">Memuat...</div>' : (isi || '<div class="empty">Belum ada site memo.</div>')) +
-      '<div class="gap"><button type="button" class="btn sec" data-act="memosegar">' + C.ic('refresh') + 'Muat ulang</button><button type="button" class="btn sec" data-act="mtutup">Tutup</button></div></div></div>';
+      '<div class="gap"><button type="button" class="btn sec" data-act="memosegar">' + 'Muat ulang</button><button type="button" class="btn sec" data-act="mtutup">Tutup</button></div></div></div>';
   }
 
   /* ---------- tanda tangan QC ---------- */
@@ -409,7 +409,7 @@
       '<label class="row"><span class="lbl">Jabatan</span><input type="text" id="tJab" value="' + esc(m.jabatan) + '" placeholder="cth: QC Struktur atau TA HSE" autocomplete="off"></label></div></section>' +
       (gambar ? '<div class="ttdbox"><canvas id="ttdCv" width="560" height="224" aria-label="Kotak menggambar tanda tangan"></canvas></div><div class="btnrow"><button type="button" class="btn sec" data-act="ttdbersih">Bersihkan</button><button type="button" class="btn" data-act="ttdselesai">Selesai</button></div>' :
         '<div class="ttdbox pv">' + (m.img ? '<img alt="Tanda tangan" src="' + esc(m.img) + '">' : '<span>Belum ada tanda tangan</span>') + '</div>' +
-        '<div class="btnrow"><button type="button" class="btn sec" data-act="ttdgambar">' + C.ic('pena') + 'Gambar</button><button type="button" class="btn sec" data-act="ttdunggah">' + C.ic('img') + 'Unggah PNG</button></div>' +
+        '<div class="btnrow"><button type="button" class="btn sec" data-act="ttdgambar">' + 'Gambar</button><button type="button" class="btn sec" data-act="ttdunggah">' + 'Unggah PNG</button></div>' +
         '<input type="file" id="ttdFile" accept="image/*" hidden>' +
         '<div class="gap"><button type="button" class="btn" data-act="ttdsimpan"' + (m.img || m.hid ? '' : ' disabled') + '>Simpan</button><button type="button" class="btn sec" data-act="' + (m.hid ? 'ttdqckembali' : 'mtutup') + '">' + (m.hid ? 'Kembali' : 'Tutup') + '</button></div>') + '</div></div>';
   }
@@ -581,7 +581,7 @@
   /* ---------- tab Memo (QC MK, QC PJ, dan PJ) ---------- */
 
   function punyaTab(u) { return !!u && (u.peran === 'ADMIN' || u.peran === 'PJ' || (u.peran === 'MK' && u.qc === 'YA')); }
-  var TB = { semua: false, awal: false, pn: false, q: '', st: '', bd: '', mw: '', ur: 'hari' };   // tab Memo: semua false = hanya yang menunggu Anda (Admin langsung melihat semua); st, bd, mw = filter; ur = urutan
+  var TB = { semua: true, pn: false, q: '', st: '', bd: '', mw: '', ur: 'perlu' };   // tab Memo: semua memo, yang perlu tindakan Anda paling atas; st, bd, mw = filter; ur = urutan
   var SLOT_PENDEK = { MK1: 'Tahap I', PJ1: 'Tanda terima', MK2: 'Tahap II', PJ2: 'Tahap II' };
   function dots(x) { return '<div class="mdots" aria-label="Tanda tangan">' + [['MK1', 'MK I'], ['PJ1', 'PJ I'], ['PJ2', 'PJ II'], ['MK2', 'MK II']].map(function (s) { return '<span class="' + (x.ttd && x.ttd[s[0]] ? 'on' : '') + '">' + s[1] + '</span>'; }).join('') + '</div>'; }
   function hariTag(x) { return x.hari > 0 && x.status !== 'CLOSE' && x.status !== 'BATAL' ? '<span class="tag hari' + (x.hari > 7 ? ' lama' : '') + '">' + x.hari + ' hari</span>' : ''; }
@@ -590,7 +590,7 @@
     var jml = (x.aksi || []).filter(function (a) { return a !== 'tindak'; }).length, tombol = '';
     (x.aksi || []).slice(0, 1).forEach(function (a) {
       if (a === 'tindak') tombol += '<button type="button" class="pill start" data-act="memotindakcepat" data-m="' + esc(x.id) + '">' + C.ic('tindak') + 'Isi tindak lanjut</button>';
-      else if (a === 'MK2') tombol += '<button type="button" class="pill go" data-act="memolihat" data-m="' + esc(x.id) + '">' + C.ic('centang') + 'Periksa' + (jml > 1 ? ' Tahap II' : '') + '</button>';
+      else if (a === 'MK2') tombol += '<button type="button" class="pill go" data-act="memolihat" data-m="' + esc(x.id) + '">' + 'Periksa' + (jml > 1 ? ' Tahap II' : '') + '</button>';
       else tombol += '<button type="button" class="pill go" data-act="memosahcepat" data-m="' + esc(x.id) + '" data-s="' + a + '">' + C.ic('centang') + 'Sahkan' + (jml > 1 ? ' ' + SLOT_PENDEK[a] : '') + '</button>';
     });
     return '<article class="group mcard tap" data-act="memolihat" data-m="' + esc(x.id) + '"><div class="eh"><span class="tx">' + esc(x.uraian || x.kegiatan || x.lokasi || x.bidang) + '</span></div>' +
@@ -600,16 +600,18 @@
       '<div class="note mmenunggu"><b>' + esc(x.menunggu ? x.menunggu.teks : '') + '</b></div>' +
       (tombol ? '<div class="acts satu">' + tombol + '</div>' : '') + '</article>';
   }
-  var URUT_TAB = [['hari', 'Terlama', 'jam'], ['baru', 'Terbaru', 'tanggal'], ['no', 'Nomor', 'nomor']];
+  var URUT_TAB = [['perlu', 'Tindakan Anda dulu', 'jam'], ['hari', 'Terlama', 'jam'], ['baru', 'Terbaru', 'tanggal'], ['no', 'Nomor', 'nomor']];
   function urutTab(list) {
-    var f = TB.ur === 'baru' ? function (a, b) { return String(b.tglPengajuan || '').localeCompare(String(a.tglPengajuan || '')) || (a.hari || 0) - (b.hari || 0); }
+    var baru = function (a, b) { return String(b.tglPengajuan || '').localeCompare(String(a.tglPengajuan || '')) || (a.hari || 0) - (b.hari || 0); };
+    var tunggu = {}; if (TB.ur === 'perlu') perlu().forEach(function (x) { tunggu[x.id] = 1; });
+    var f = TB.ur === 'perlu' ? function (a, b) { return (tunggu[a.id] ? 0 : 1) - (tunggu[b.id] ? 0 : 1) || baru(a, b); }
+      : TB.ur === 'baru' ? baru
       : TB.ur === 'no' ? function (a, b) { var x = KUNCI_URUT.no(a), y = KUNCI_URUT.no(b); if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1; return x - y || String(a.kodeBidang).localeCompare(String(b.kodeBidang)); }
       : function (a, b) { return (b.hari || 0) - (a.hari || 0); };
     return list.slice().sort(f);
   }
   function tabDasar() {
     var admin = C.isAdmin();
-    if (admin && !TB.awal) { TB.awal = true; TB.semua = true; }   // Admin tidak punya antrean pribadi: langsung semua memo
     var semua = D.daftar.filter(function (x) { return x.status !== 'BATAL'; }), ps = perlu();
     return { admin: admin, semua: semua, ps: ps, dasar: admin || TB.semua ? semua : ps };
   }
@@ -728,7 +730,7 @@
   /* Dashboard Rekap > Memo untuk layar lebar (>= 1100 px): kartu bento seperti Rekap temuan, dengan daftar tabel lengkap tanggal tanda tangan. */
   function rekapBentoHtml() {
     var kepala = function (isi) {
-      return '<div class="bhead"><div><h1>Rekap memo</h1><div class="bsub">' + esc(C.S.paket.nama) + '</div></div><div class="bact"><button type="button" class="pill" data-act="memoexcel">' + C.ic('excel') + 'Unduh Excel</button></div></div>' + isi;
+      return '<div class="bhead"><div><h1>Rekap memo</h1><div class="bsub">' + esc(C.S.paket.nama) + '</div></div><div class="bact"><button type="button" class="pill" data-act="memoexcel">' + 'Unduh Excel</button></div></div>' + isi;
     };
     if (D.daftar === null) return kepala(D.off ? '<div class="err">Server belum mendukung site memo.</div>' : '<div class="rknote">Memuat...</div>');
     var all = D.daftar.filter(function (x) { return C.isAdmin() || x.status !== 'BATAL'; }), aktif = all.filter(function (x) { return x.status !== 'BATAL'; });
@@ -1049,7 +1051,7 @@
       case 'memotabmenu': TB.mn = !TB.mn; return C.render();
       case 'memocari': { var tb0 = document.getElementById('tbar'); if (tb0 && tb0.classList.contains('min') && !TB.qo) { TB.qo = true; C.render(); var qi = document.getElementById('mtq'); if (qi) qi.focus(); } return; }
       case 'memotabclr': TB.q = ''; TB.st = ''; TB.bd = ''; TB.mw = ''; return C.render();
-      case 'memotabur': TB.ur = el.getAttribute('data-v') || 'hari'; return C.render();
+      case 'memotabur': TB.ur = el.getAttribute('data-v') || 'perlu'; return C.render();
       case 'memosegar2': D.daftar = null; C.render(); return muatDaftar();
       case 'memosahcepat': return sahkanCepat(el.getAttribute('data-m'), el.getAttribute('data-s'));
       case 'memotindakcepat': {
