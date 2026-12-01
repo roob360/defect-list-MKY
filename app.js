@@ -95,6 +95,8 @@ function applyAnim(){
 function isAdmin(){return S.user&&S.user.peran==='ADMIN'}
 function canEdit(){return S.user&&(S.user.peran==='ADMIN'||S.user.peran==='MK')}
 function isPJ(){return S.user&&S.user.peran==='PJ'}
+function isPPK(){return !!(S.user&&S.user.peran==='PPK')}   // pemantau: hanya melihat
+function bisaRekap(){return !!(canEdit()||isPPK())}
 function stCls(s){return s==='Close'?'close':s==='Dalam proses'?'proses':'open'}
 function cnt(list){var c={total:list.length,open:0,proses:0,close:0};list.forEach(function(d){if(d.status==='Close')c.close++;else if(d.status==='Dalam proses')c.proses++;else c.open++});return c}
 
@@ -784,7 +786,7 @@ function renderLogin(){
 
 /** Versi aplikasi dan status koneksi di layar pemilih paket dan masuk.  */
 function verHtml(){return '<div class="verinfo" role="status"></div>'}
-var APP_VER='2.0.0';   // nomor versi yang dilihat pengguna; naikkan bersama CACHE di sw.js bila ada fitur baru
+var APP_VER='2.1.0';   // nomor versi yang dilihat pengguna; naikkan bersama CACHE di sw.js bila ada fitur baru
 function verIsi(){
   var el=app.querySelector('.verinfo');if(!el)return;
   var on=navigator.onLine!==false;
@@ -843,9 +845,9 @@ function trackInd(ms){var t0=Date.now(),id=++indLoop;(function f(){if(id!==indLo
 function setDock(){
   appBadge();
   var addBerubah=false;
-  var el=$('dock'),show=!!(S.paket&&S.user&&(canEdit()||isPJ()));
+  var el=$('dock'),show=!!(S.paket&&S.user&&(canEdit()||isPJ()||isPPK()));
   if(show){
-    var t=isPJ()?[['form','Temuan'],['perbaikan','Perbaikan']]:isAdmin()?[['form','Temuan'],['rekap','Rekap'],['kelola','Kelola'],['lain','Lainnya']]:[['form','Temuan'],['verif','Verifikasi'],['rekap','Rekap']];
+    var t=isPPK()?[['rekap','Rekap'],['form','Temuan']]:isPJ()?[['form','Temuan'],['perbaikan','Perbaikan']]:isAdmin()?[['form','Temuan'],['rekap','Rekap'],['kelola','Kelola'],['lain','Lainnya']]:[['form','Temuan'],['verif','Verifikasi'],['rekap','Rekap']];
     if(M_&&M_.punyaTab(S.user)&&!isAdmin())t.push(['memo','Memo']);   // QC MK, QC PJ, dan PJ; Admin memegang Memo di bawah tab Lainnya
     var add=canEdit();
     el.style.setProperty('--rt',t.length);   // jumlah tab: rel desktop memusatkan tab secara vertikal
@@ -958,7 +960,7 @@ function renderMain(){
   if(S.view==='verif'&&canEdit())h+=verifHtml();
   else if(S.view==='perbaikan'&&(isPJ()||isAdmin()))h+=perbaikanHtml();
   else if(S.view==='memo'&&M_&&M_.punyaTab(S.user))h+=M_.tabHtml();
-  else if(S.view==='rekap'&&canEdit())h+=(M_?M_.rekapToggle():'')+((M_&&S.rekapMode==='memo')?M_.rekapBentoHtml():rekapBentoHtml());
+  else if(S.view==='rekap'&&bisaRekap())h+=(M_?M_.rekapToggle():'')+((M_&&S.rekapMode==='memo')?M_.rekapBentoHtml():rekapBentoHtml());
   else if(S.view==='kelola'&&isAdmin())h+=kelolaHtml();
   else h+=formHtml();
   app.innerHTML=h;
@@ -1410,7 +1412,7 @@ function rekapBentoHtml(){
   else{var bc=BIDANG.map(function(b){return {b:b,n:all.filter(function(d){return d.bidang===b}).length}}),mx=Math.max(1,Math.max.apply(null,bc.map(function(x){return x.n})));
     h+=bc.map(function(x){return '<button type="button" class="rkrow lnkrow'+(RF.bd===x.b?' on':'')+'" data-act="rfset" data-v="bd|'+esc(x.b)+'"><b>'+esc(KODE_BID[x.b]||x.b)+'</b>'+rkBar(x.n/mx*100)+'<span>'+x.n+'</span></button>'}).join('')+'<div class="rknote">Ketuk untuk menyaring daftar</div>'}
   h+='</section>';
-  h+='<section class="bc s3 hi"><div class="cap">Menunggu verifikasi</div><b class="huge">'+siap.length+'</b><p>temuan sudah ada foto After, belum diputuskan MK</p><button type="button" class="pill" data-act="tab" data-v="verif">Buka Verifikasi &rsaquo;</button></section>';
+  h+='<section class="bc s3 hi"><div class="cap">Menunggu verifikasi</div><b class="huge">'+siap.length+'</b><p>temuan sudah ada foto After, belum diputuskan MK</p>'+(canEdit()?'<button type="button" class="pill" data-act="tab" data-v="verif">Buka Verifikasi &rsaquo;</button>':'')+'</section>';
   h+='<section class="bc s4"><div class="cap">Per gedung (selesai)</div>';
   T.forEach(function(g){var c={total:0,close:0};g.lantai.forEach(function(l){l.ruangan.forEach(function(r){c.total+=r.total||0;c.close+=r.close||0})});var q=c.total?Math.round(c.close/c.total*100):0;
     h+='<button type="button" class="rkg lnkrow'+(S.rkG===g.nama?' on':'')+'" data-act="rfg" data-v="'+esc(g.nama)+'"><div><b>'+esc(g.nama)+'</b><span>'+q+'% &middot; '+c.total+' temuan</span></div>'+rkBar(q,'green')+'</button>'});
@@ -1703,7 +1705,7 @@ function klKopHtml(){
   if(!k)return h+'<div class="note">'+(S.kopGagal?'KOP belum bisa dibaca dari server.':'Memuat...')+'</div></section>';
   h+='<div class="list"><label class="row"><span class="lbl">Nama paket sesuai kontrak</span><textarea id="kopNama" maxlength="250">'+esc(k.nama)+'</textarea></label>'+
     KOP_SLOT.map(function(x){var l=k.logo[x[0]];return '<div class="row koplogo"><span class="lbl">'+x[1]+'</span>'+(l?'<img alt="'+x[1]+' sekarang" src="'+l.url+'">':'<span class="note">Belum ada</span>')+'<button type="button" class="pill" data-act="koplogo" data-s="'+x[0]+'">Ganti</button></div>'}).join('')+
-    '</div><div style="padding:12px 0 14px"><button type="button" class="btn" data-act="kopnama">Simpan nama</button></div></section>';
+    '</div><div style="padding:12px 16px 16px"><button type="button" class="btn" data-act="kopnama">Simpan nama</button></div></section>';
   return h;
 }
 async function kopSimpan(p){
@@ -1723,7 +1725,7 @@ function klLainHtml(){
   var T=tree(),h=isAdmin()?klKopHtml():'';
   if(T.length){
     h+='<section class="group"><div class="sh">Unduh PDF massal</div><div class="list">'+T.map(function(g){return '<label class="row zrow"><input type="checkbox" data-act="zipg" data-g="'+esc(g.nama)+'"'+(S.zipOff[g.nama]?'':' checked')+'><span>'+esc(g.nama)+'</span></label>'}).join('')+'</div>'+
-      '<div style="padding:12px 0 14px"><button type="button" class="btn" data-act="zipgo">Unduh ZIP</button></div></section>';
+      '<div style="padding:12px 16px 16px"><button type="button" class="btn" data-act="zipgo">Unduh ZIP</button></div></section>';
   }
   h+='<section class="group"><div class="sh">Temuan terhapus</div>';
   if(!S.terhapus)h+='<div class="acts" style="padding-top:0;padding-bottom:16px"><button type="button" class="pill" data-act="lihatsampah">Tampilkan</button></div>';
@@ -3756,6 +3758,7 @@ async function ambilMulai(){
 function aturPengguna(u){
   S.user={nama:u.nama,peran:u.peran,qc:u.qc||'',ta:u.ta||0,qcBidang:u.qcBidang||''};
   var v=lsGet('dl-view');S.view=((v==='rekap'||v==='verif')&&u.peran!=='PJ')||(v==='perbaikan'&&u.peran==='PJ')||(v==='kelola'&&u.peran==='ADMIN')||(v==='memo'&&M_&&M_.punyaTab(u))?v:'form';
+  if(u.peran==='PPK')S.view=v==='form'?'form':'rekap';   // PPK: Rekap layar pertama
   if(S.view!=='form'&&S.hist[S.hist.length-1]!=='view')hpush('view');
   try{var sv=JSON.parse(lsGet('dl-sel')||'null');if(sv&&sv.g)S.sel=sv}catch(e){}
 }

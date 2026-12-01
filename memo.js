@@ -306,7 +306,7 @@
     aksi += '<button type="button" class="btn sec" data-act="memopratinjau">' + C.ic('memo') + 'Pratinjau</button>';
     return '<div class="ov mpage" data-act="modalbg"><div class="sheet msheet' + (periksa ? ' periksa' : '') + '" role="dialog" aria-label="Site memo">' +
       '<div class="mtop"><button type="button" class="btn-ic mback" data-act="mtutup" aria-label="Tutup">' + C.ic('x') + '</button>' +
-      '<h2>' + (d.noMemo ? 'SM ' + esc(pendek(d.noMemo)) : 'Draf site memo') + '</h2><button type="button" class="mlain" data-act="memolainnya" aria-label="Aksi lain">&#8943;</button></div>' +
+      '<h2>' + (d.noMemo ? 'SM ' + esc(pendek(d.noMemo)) : 'Draf site memo') + '</h2>' + (C.S.user && C.S.user.peran === 'PPK' ? '' : '<button type="button" class="mlain" data-act="memolainnya" aria-label="Aksi lain">&#8943;</button>') + '</div>' +
       '<div class="meta"><span class="tag ' + stCls(d.status) + '">' + esc(STAT[d.status] || d.status) + '</span>' + (df.tingkat ? '<span class="tag ' + esc(String(df.tingkat).toLowerCase()) + '">' + esc(df.tingkat) + '</span>' : '') + '<span class="tag">' + esc(d.bidang) + '</span></div>' +
       (d.noMemo ? '<div class="note mono mnomor">' + esc(d.noMemo) + '</div>' : '') +
       '<div class="mbadan"><div class="mkanan">' +
@@ -674,7 +674,7 @@
   var ST_URUT = ['MENUNGGU TTD MK', 'TERBIT', 'TINDAK LANJUT', 'PEMERIKSAAN II', 'PERALIHAN', 'CLOSE'];
   function simpanMode(v) { try { localStorage.setItem('dl-rekap', v); } catch (e) { } }
   function rekapToggle() {
-    if (!C.canEdit()) return '';
+    if (!C.canEdit() && !(C.S.user && C.S.user.peran === 'PPK')) return '';
     var m = C.S.rekapMode === 'memo', n = D.daftar ? D.daftar.filter(function (x) { return x.status !== 'BATAL'; }).length : 0;
     return '<div class="chips rkmode" role="group" aria-label="Rekap"><button type="button" class="chip' + (m ? '' : ' on') + '" data-act="memorekapmode" data-v="temuan">Temuan</button><button type="button" class="chip' + (m ? ' on' : '') + '" data-act="memorekapmode" data-v="memo">Memo' + (n ? ' ' + n : '') + '</button></div>';
   }

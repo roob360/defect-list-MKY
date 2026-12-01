@@ -1,13 +1,13 @@
 /* Panduan penggunaan di dalam aplikasi: daftar bab yang bisa dibuka satu per satu (akordeon), tiap bab berisi gambar kecil dan langkah singkat.
-   Bab yang tampil menyesuaikan kelas akun (MK, QC MK, Koordinator QC, PJ, QC PJ). Gambar dibuat otomatis oleh gas/uji/buat-panduan.js dan
+   Bab yang tampil menyesuaikan kelas akun (MK, QC MK, Koordinator QC, PJ, QC PJ, PPK). Gambar dibuat otomatis oleh gas/uji/buat-panduan.js dan
    disimpan di panduan/. Nomor merah pada gambar sama dengan nomor langkah di teks. Ketuk gambar untuk memperbesar. */
 (function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* untuk: kelas yang melihat bab ini. mk = semua akun MK, qcmk = MK dengan penanda QC, koord = koordinator QC MK, pj = semua akun PJ, qcpj = PJ dengan penanda QC. */
+  /* untuk: kelas yang melihat bab ini. mk = semua akun MK, qcmk = MK dengan penanda QC, koord = koordinator QC MK, pj = semua akun PJ, qcpj = PJ dengan penanda QC, ppk = pemantau. */
   var BAB = [
-    { id: 'mulai', judul: 'Masuk ke aplikasi', untuk: ['mk', 'pj'], ringkas: 'Pilih paket dan masukkan kode', halaman: [
+    { id: 'mulai', judul: 'Masuk ke aplikasi', untuk: ['mk', 'pj', 'ppk'], ringkas: 'Pilih paket dan masukkan kode', halaman: [
       { judul: 'Pilih paket', img: 'mk-01-paket', langkah: ['Ketuk paket pekerjaan Anda. Pilihan diingat di HP ini.'] },
       { judul: 'Masukkan kode', img: 'mk-02-masuk', langkah: ['Ketik 6 karakter kode akses dari admin, atau tempel (tekan lama di HP, Ctrl+V di PC).', 'Ketuk Masuk. Kode tidak perlu diketik lagi di HP ini.'] }
     ] },
@@ -17,7 +17,7 @@
         'Filter: gedung, lantai, bidang, tingkat, atau tanggal.',
         'Menu titik tiga: urutan, PDF, dan muat ulang.',
         'Chip status: Semua, Open, Proses, Close.',
-        'Kartu temuan: ketuk untuk detail lengkap.',
+        'Kartu temuan: ketuk untuk detail lengkap. Urutan bawaan: Open dulu, yang terbaru di atas.',
         'Tombol +: catat temuan baru. Tekan lama untuk kamera.',
         'Menu bawah: pindah bagian, atau geser layar ke kiri dan kanan.'] }
     ] },
@@ -25,11 +25,11 @@
       { judul: 'Ketuk kartu mana pun', img: 'mk-04-detail', langkah: [
         'Status, bidang, tingkat, dan penanda memo.',
         'Lokasi, tanggal, pelapor, dan tahap perbaikan.',
-        'Riwayat: tiap kejadian lengkap dengan tanggal, jam, dan pelakunya.'] }
+        'Riwayat: ketuk untuk melihat tiap kejadian, tanggal, jam, dan pelakunya.'] }
     ] },
     { id: 'catat', judul: 'Catat temuan baru', untuk: ['mk'], ringkas: 'Foto, lokasi, dan uraian', halaman: [
       { judul: 'Foto Before', img: 'mk-05-form-foto', langkah: [
-        'Formulir terdiri dari empat bagian bernomor.',
+        'Formulir terdiri dari empat bagian bernomor. Paling banyak 4 foto Before.',
         'Kamera: foto langsung. Foto dipotong ke rasio 4:3.',
         'Galeri: pilih foto yang sudah ada.'] },
       { judul: 'Lokasi', img: 'mk-06-form-lokasi', langkah: [
@@ -41,6 +41,12 @@
         'Pilih tingkat: Minor, Mayor, atau Kritis.',
         'Simpan. Pakai Simpan & tambah lagi untuk lokasi yang sama.'] }
     ] },
+    { id: 'foto', judul: 'Coret dan urutkan foto', untuk: ['mk'], ringkas: 'Mengubah foto temuan yang tersimpan', halaman: [
+      { judul: 'Menu titik tiga, lalu Ubah temuan', img: 'mk-13-ubah-foto', langkah: [
+        'Tahan lalu geser foto untuk mengubah urutan. Foto pertama tampil di kartu dan PDF.',
+        'Coret: hasil coretan menggantikan foto lama.',
+        'Tambah: kamera atau galeri. Paling banyak 4 Before. Foto After milik PJ hanya bisa dilihat.'] }
+    ] },
     { id: 'cari', judul: 'Cari dan filter', untuk: ['mk'], ringkas: 'Menemukan temuan dengan cepat', halaman: [
       { judul: 'Kata kunci dan filter', img: 'mk-08-filter', langkah: [
         'Ketik kata kunci. Pencarian terakhir tersimpan dan muncul saat kolom kosong.',
@@ -48,7 +54,7 @@
     ] },
     { id: 'verif', judul: 'Verifikasi', untuk: ['mk'], ringkas: 'Terima atau tolak perbaikan', halaman: [
       { judul: 'Antrean verifikasi', img: 'mk-09-verifikasi', langkah: [
-        'Bandingkan foto Before dan After.',
+        'Bandingkan foto Before dan After. Yang paling lama menunggu ada di atas.',
         'Ketuk Verifikasi untuk memutuskan.'] },
       { judul: 'Keputusan', img: 'mk-10-keputusan', langkah: [
         'Catatan MK. Wajib diisi bila menolak.',
@@ -61,7 +67,7 @@
         'Jumlah Open, Proses, dan Close. Ketuk untuk menyaring daftar.',
         'Tabel per ruangan dengan persen Close. Ruangan tanpa temuan disembunyikan.',
         'Unduh Excel untuk seluruh data.',
-        'Cetak PDF laporan per bidang.'] }
+        'Cetak PDF laporan per bidang: tabel dengan kop dan foto kartu.'] }
     ] },
     { id: 'pj-layar', judul: 'Layar Temuan', untuk: ['pj'], ringkas: 'Daftar temuan dan menu bawah', halaman: [
       { judul: 'Bagian-bagiannya', img: 'pj-01-temuan', langkah: [
@@ -71,7 +77,7 @@
     ] },
     { id: 'pj-perbaikan', judul: 'Mengerjakan perbaikan', untuk: ['pj'], ringkas: 'Mulai perbaikan, unggah foto After', halaman: [
       { judul: 'Antrean perbaikan', img: 'pj-02-perbaikan', langkah: [
-        'Cari dan filter, sama seperti di Temuan.',
+        'Cari dan filter, sama seperti di Temuan. Yang ditolak ada di atas, lalu yang terbaru.',
         'Kartu temuan dengan foto Before.',
         'Mulai perbaikan: ketuk saat pekerjaan dimulai. Tanggal dan nama Anda tercatat.'] },
       { judul: 'Setelah dimulai', img: 'pj-03-sudah-mulai', langkah: [
@@ -81,9 +87,15 @@
         'Kamera: foto langsung.',
         'Galeri: pilih foto yang ada. Setelah itu menunggu keputusan MK. Bila ditolak, ketuk Perbaiki ulang dan unggah foto baru.'] }
     ] },
+    { id: 'pj-foto', judul: 'Edit foto After', untuk: ['pj'], ringkas: 'Coret, urutkan, atau hapus foto After', halaman: [
+      { judul: 'Menu titik tiga, lalu Edit foto After', img: 'pj-07-edit-after', langkah: [
+        'Tahan lalu geser untuk mengubah urutan. Foto pertama tampil di kartu dan PDF.',
+        'Coret: hasil coretan menggantikan foto lama.',
+        'Tambah: paling banyak 4 foto After. Setelah diverifikasi MK, foto terkunci.'] }
+    ] },
     { id: 'pj-memo', judul: 'Memo dan tindak lanjut', untuk: ['pj'], ringkas: 'Membaca memo, mengisi tindak lanjut', halaman: [
       { judul: 'Bagian Memo', img: 'pj-05-memo', langkah: [
-        'Perlu tindakan: memo yang menunggu Anda. Semua memo: seluruhnya.',
+        'Perlu tindakan: memo yang menunggu Anda. Semua memo: seluruhnya, dengan tugas Anda di atas.',
         'Kartu memo: status, lokasi, dan tanda tangan MK I, PJ I, MK II, PJ II. Teks tebal menyebut siapa yang ditunggu.'] },
       { judul: 'Isi tindak lanjut', img: 'pj-06-tindak', langkah: [
         'Rencana tindak lanjut (wajib): perbaikan yang dilakukan atau direncanakan.',
@@ -103,7 +115,7 @@
         'Sahkan: satu ketukan membubuhkan tanda tangan Anda.',
         'Pratinjau: lihat PDF memo sebelum disahkan.',
         'Tahap II: ketuk Periksa, lalu Terima dan sahkan (temuan dan memo Close) atau Tolak dengan catatan. Hanya QC bidang atau Koordinator.'] },
-      { judul: 'Menaikkan temuan jadi memo', img: 'qc-02-belum-memo', langkah: ['Ketuk Memo (berbingkai kuning) pada temuan yang belum bermemo. Formulir terbuka dengan isian dari temuan.'] },
+      { judul: 'Menaikkan temuan jadi memo', img: 'qc-02-belum-memo', langkah: ['Buka temuan Mayor atau Kritis yang belum bermemo, lalu ketuk Jadikan site memo. Formulir terbuka dengan isian dari temuan.'] },
       { judul: 'Formulir: data dan jenis', img: 'qc-03-form-memo-1', tanpaNomor: true, langkah: [
         'Lengkapi tanggal, kegiatan, dan lokasi pekerjaan (wajib).',
         'Pilih jenis ketidaksesuaian. Bila Lainnya, jelaskan di bawahnya.'] },
@@ -126,13 +138,24 @@
         'Mengesahkan memo untuk semua bidang.',
         'Mengelola temuan semua bidang, termasuk mengubah dan menghapus temuan akun lain.'] }
     ] },
-    { id: 'setelan', judul: 'Pengaturan', untuk: ['mk', 'pj'], ringkas: 'Tema, ukuran tampilan, dan keluar', halaman: [
+    { id: 'ppk-rekap', judul: 'Memantau lewat Rekap', untuk: ['ppk'], ringkas: 'Ringkasan, memo, dan unduhan', halaman: [
+      { judul: 'Layar pertama', img: 'ppk-01-rekap', langkah: [
+        'Temuan atau Memo: pilih yang diringkas.',
+        'Unduh Excel untuk seluruh data.',
+        'Menu bawah: Rekap dan Temuan.'] }
+    ] },
+    { id: 'ppk-temuan', judul: 'Melihat temuan', untuk: ['ppk'], ringkas: 'Cari, buka detail, dan memo', halaman: [
+      { judul: 'Layar Temuan', img: 'ppk-02-temuan', langkah: [
+        'Cari dan filter temuan.',
+        'Kartu temuan: ketuk untuk foto, tahap, dan riwayat. Akun PPK hanya melihat, tidak mengubah apa pun.'] }
+    ] },
+    { id: 'setelan', judul: 'Pengaturan', untuk: ['mk', 'pj', 'ppk'], ringkas: 'Tema, ukuran tampilan, dan keluar', halaman: [
       { judul: 'Ketuk ikon akun', img: 'mk-12-pengaturan', langkah: [
         'Akun: nama, peran, paket, dan Ganti paket.',
-        'Tampilan: tema, ukuran, dan kontras tinggi.',
+        'Tampilan: ketuk untuk tema, ukuran, dan kontras tinggi.',
         'Keluar: mengakhiri sesi di HP ini. Bila masih ada foto belum terkirim, Anda diminta memastikan dulu.'] }
     ] },
-    { id: 'umum', judul: 'Tips', untuk: ['mk', 'pj'], ringkas: 'Kebiasaan yang mempercepat', halaman: [
+    { id: 'umum', judul: 'Tips', untuk: ['mk', 'pj', 'ppk'], ringkas: 'Kebiasaan yang mempercepat', halaman: [
       { judul: 'Singkatnya', img: '', langkah: [
         'Geser layar ke kiri atau kanan untuk pindah bagian.',
         'Tarik layar ke bawah dari atas untuk memuat ulang.',
@@ -143,7 +166,8 @@
   function kelas(u) {
     var k = {};
     if (!u) return k;
-    if (u.peran === 'PJ') { k.pj = 1; if (u.qc === 'YA') k.qcpj = 1; }
+    if (u.peran === 'PPK') k.ppk = 1;
+    else if (u.peran === 'PJ') { k.pj = 1; if (u.qc === 'YA') k.qcpj = 1; }
     else { k.mk = 1; if (u.qc === 'YA') k.qcmk = 1; if (u.qc === 'YA' && u.qcBidang === 'KOORD') k.koord = 1; }
     return k;
   }
@@ -155,6 +179,7 @@
   function labelKelas(u) {
     if (!u) return '';
     if (u.peran === 'ADMIN') return 'Admin';
+    if (u.peran === 'PPK') return 'PPK';
     if (u.peran === 'PJ') return u.qc === 'YA' ? 'QC PJ' : 'PJ';
     if (u.qc === 'YA') return u.qcBidang === 'KOORD' ? 'Koordinator QC MK' : 'QC MK';
     return 'MK';
