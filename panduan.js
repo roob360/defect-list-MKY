@@ -37,7 +37,7 @@
         'Gedung dan Lantai: pilih atau ketik yang baru. Nama yang mirip ditandai.',
         'Ruangan: sama. Bidang tanpa ruangan terisi otomatis.'] },
       { judul: 'Temuan dan simpan', img: 'mk-07-form-temuan', langkah: [
-        'Tulis temuannya. Boleh didikte lewat mikrofon papan ketik.',
+        'Tulis temuannya singkat, paling banyak 150 huruf, supaya tabel PDF rapi. Boleh didikte lewat mikrofon papan ketik. Rinciannya ditulis di site memo (Kondisi aktual).',
         'Pilih tingkat: Minor, Mayor, atau Kritis.',
         'Simpan. Pakai Simpan & tambah lagi untuk lokasi yang sama.'] }
     ] },

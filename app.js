@@ -96,7 +96,8 @@ function isAdmin(){return S.user&&S.user.peran==='ADMIN'}
 function canEdit(){return S.user&&(S.user.peran==='ADMIN'||S.user.peran==='MK')}
 function isPJ(){return S.user&&S.user.peran==='PJ'}
 function isPPK(){return !!(S.user&&S.user.peran==='PPK')}   // pemantau: hanya melihat
-function bisaRekap(){return !!(canEdit()||isPPK())}
+function isQCPJ(){return !!(S.user&&S.user.peran==='PJ'&&S.user.qc==='YA')}   // QC PJ (PJ berkolom QC = YA): boleh melihat Rekap, hanya membaca
+function bisaRekap(){return !!(canEdit()||isPPK()||isQCPJ())}
 function stCls(s){return s==='Close'?'close':s==='Dalam proses'?'proses':'open'}
 function cnt(list){var c={total:list.length,open:0,proses:0,close:0};list.forEach(function(d){if(d.status==='Close')c.close++;else if(d.status==='Dalam proses')c.proses++;else c.open++});return c}
 
@@ -847,7 +848,7 @@ function setDock(){
   var addBerubah=false;
   var el=$('dock'),show=!!(S.paket&&S.user&&(canEdit()||isPJ()||isPPK()));
   if(show){
-    var t=isPPK()?[['rekap','Rekap'],['form','Temuan']]:isPJ()?[['form','Temuan'],['perbaikan','Perbaikan']]:isAdmin()?[['form','Temuan'],['rekap','Rekap'],['kelola','Kelola'],['lain','Lainnya']]:[['form','Temuan'],['verif','Verifikasi'],['rekap','Rekap']];
+    var t=isPPK()?[['rekap','Rekap'],['form','Temuan']]:isPJ()?[['form','Temuan'],['perbaikan','Perbaikan']].concat(isQCPJ()?[['rekap','Rekap']]:[]):isAdmin()?[['form','Temuan'],['rekap','Rekap'],['kelola','Kelola'],['lain','Lainnya']]:[['form','Temuan'],['verif','Verifikasi'],['rekap','Rekap']];
     if(M_&&M_.punyaTab(S.user)&&!isAdmin())t.push(['memo','Memo']);   // QC MK, QC PJ, dan PJ; Admin memegang Memo di bawah tab Lainnya
     var add=canEdit();
     el.style.setProperty('--rt',t.length);   // jumlah tab: rel desktop memusatkan tab secara vertikal
@@ -1400,7 +1401,7 @@ function rekapBentoHtml(){
   var fg=function(x){return !S.rkG||x===S.rkG};
   var rooms=[];T.forEach(function(g){if(!fg(g.nama))return;g.lantai.forEach(function(l){l.ruangan.forEach(function(r){rooms.push({g:g.nama,l:l.nama,r:r})})})});
   var tot={total:0,open:0,proses:0,close:0};rooms.forEach(function(o){['total','open','proses','close'].forEach(function(k){tot[k]+=o.r[k]||0})});
-  var all=(S.all||[]).filter(function(d){return fg(d.gedung)}),siap=(isPPK()?all.filter(function(d){return d.siap}):(S.siap||[]).filter(function(d){return fg(d.gedung)}));   // PPK tidak memuat antrean: dihitung dari semua temuan
+  var all=(S.all||[]).filter(function(d){return fg(d.gedung)}),siap=(isPPK()||isQCPJ()?all.filter(function(d){return d.siap}):(S.siap||[]).filter(function(d){return fg(d.gedung)}));   // PPK tidak memuat antrean: dihitung dari semua temuan
   var p=function(n){return tot.total?n/tot.total*100:0},pc=Math.round(p(tot.close));
   var muat='<div class="rknote">'+(S.allErr?'Gagal memuat.':'Memuat...')+'</div>';
   h='<div class="bhead"><div><h1>Rekap</h1><div class="bsub">'+esc(S.rkG||'Semua gedung')+' &middot; '+esc(S.paket.nama)+'</div></div><div class="bact"><button type="button" class="btn sec sm" data-act="xlsx">'+'Unduh Excel</button><button type="button" class="btn sm" data-act="pdfbidang">'+'Cetak</button></div></div><div class="bgrid">';
@@ -2306,7 +2307,8 @@ function expansiKode(d,s){
 
 /* ---------- aksi ---------- */
 function mphHtml(f){
-  return (f.files.length||f.pend?'<div class="thumbs">'+f.files.map(function(x,i){return '<div class="thumb"><button type="button" data-act="mzoom" data-i="'+i+'"><img alt="" src="'+x+'"></button><button type="button" class="x" data-act="mdel" data-i="'+i+'" aria-label="Buang foto">&times;</button></div>'}).join('')+(function(){var t='';for(var i=0;i<(f.pend||0);i++)t+='<div class="thumb up"><div class="ov2"><span class="sp"></span><small>Menyiapkan</small></div></div>';return t})()+'</div>':'<div class="none">Belum ada foto</div>');
+  var slot=f.satu&&f.files.length+(f.pend||0)<MAKS_FOTO?'<div class="ftambahfoto"><button type="button" data-act="mfoto" aria-label="Tambah foto dari galeri">+</button></div>':'';   // form bento: slot kosong "+" membuka galeri
+  return (f.files.length||f.pend||slot?'<div class="thumbs">'+f.files.map(function(x,i){return '<div class="thumb"><button type="button" data-act="mzoom" data-i="'+i+'"><img alt="" src="'+x+'"></button><button type="button" class="x" data-act="mdel" data-i="'+i+'" aria-label="Buang foto">&times;</button></div>'}).join('')+(function(){var t='';for(var i=0;i<(f.pend||0);i++)t+='<div class="thumb up"><div class="ov2"><span class="sp"></span><small>Menyiapkan</small></div></div>';return t})()+slot+'</div>':'<div class="none">Belum ada foto</div>');
 }
 function mphRefresh(){var el=$('mph');if(el&&S.modal&&S.modal.f)el.innerHTML=mphHtml(S.modal.f)}
 /** Tanggal pengambilan foto (EXIF DateTimeOriginal) sebagai 'yyyy-mm-dd', atau '' bila tidak ada. Dibaca dari berkas asli sebelum dikecilkan. */
@@ -2841,8 +2843,9 @@ function fotoEditHtml(f){
           :(boleh?'<button type="button" class="x" data-act="fdel" data-f="'+esc(x.id)+'" aria-label="Hapus foto">&times;</button>':''))+'</div>'+
         (boleh?'<button type="button" class="pill" data-act="fcoret" data-j="'+jenis+'" data-f="'+esc(x.id)+'">'+ic('pena')+'Coret</button>':'')+'</div>';
     }).join('')+jobs.map(upHtml).join('')+
-      (boleh&&n<MAKS_FOTO?'<div class="ftambahfoto">'+(f.pilihFoto===jenis?'<button type="button" data-act="fadd" data-j="'+jenis+'" data-cam="1">Kamera</button><button type="button" data-act="fadd" data-j="'+jenis+'">Galeri</button>':'<button type="button" data-act="fpilih" data-j="'+jenis+'" aria-label="Tambah foto '+jenis+'">'+ic('cam')+'Tambah</button>')+'</div>':'')+
-      (!boleh&&!n?'<div class="none">Belum ada foto</div>':'')+'</div></div>';
+      (boleh&&n<MAKS_FOTO?'<div class="ftambahfoto"><button type="button" data-act="fadd" data-j="'+jenis+'" data-slot="1" aria-label="Tambah foto '+jenis+' dari galeri">+</button></div>':'')+
+      (!boleh&&!n?'<div class="none">Belum ada foto</div>':'')+'</div>'+
+      (boleh&&n<MAKS_FOTO?'<div class="pbtn"><button type="button" class="pill" data-act="fadd" data-j="'+jenis+'" data-cam="1">Kamera</button><button type="button" class="pill" data-act="fadd" data-j="'+jenis+'">Galeri</button></div>':'')+'</div>';
     return h;
   }
   var ubahB=bisaUbahFoto(d,'before'),ubahA=bisaUbahFoto(d,'after');
@@ -2909,20 +2912,22 @@ function tglPendek(t){return fmt(t).replace(/\s+\d{4}$/,'')}
 function fSatuHtml(m){
   var f=m.f,baru=!f.id,tg=fTitik(f,false),judul=baru?'Tambah temuan':'Ubah temuan';
   var h='<div class="ov" data-act="modalbg"><div class="sheet wz satu" role="dialog" aria-label="'+judul+'">'+
-    '<div class="wh"><h2>'+judul+'</h2><button type="button" class="btn-ic wx" data-act="mtutup" aria-label="Tutup">'+ic('x')+'</button></div><div class="fcols"><div class="fkol">';
+    '<div class="wh"><h2>'+judul+'</h2><button type="button" class="btn-ic wx" data-act="mtutup" aria-label="Tutup">'+ic('x')+'</button></div>';
+  /* Empat kartu bento (k1 Foto, k2 Temuan, k3 Lokasi, k4 Tambahan); k3 atau k4 yang terbuka melebar satu baris penuh (CSS). */
+  var ada1=baru||canEdit(),lengkapL=baru&&!!(f.gedung&&f.lantai&&(f.lok!=='ruang'||f.ruang)),bukaL=baru&&(f.bukaLok||!lengkapL);
+  h+='<div class="fcols'+(ada1?'':' nofoto')+'">';
   /* 1. Foto */
-  if(baru)h+='<div class="cap fno"><i>1</i>Foto Before</div><div id="mph" class="phs">'+mphHtml(f)+'</div>'+
+  if(baru)h+='<section class="fkol k1"><div class="cap fno"><i>1</i>Foto Before</div><div id="mph" class="phs">'+mphHtml(f)+'</div>'+
     (desk()?'<div id="dropz" class="dropz">Seret foto ke sini</div>':'')+
-    '<div class="pbtn"><button type="button" class="pill" data-act="mfoto" data-cam="1">'+'Kamera</button><button type="button" class="pill" data-act="mfoto">'+'Galeri</button></div>';
-  else if(canEdit())h+='<div class="cap fno"><i>1</i>Foto</div><div id="fsfoto">'+fotoEditHtml(f)+'</div>';
+    '<div class="pbtn"><button type="button" class="pill" data-act="mfoto" data-cam="1">'+'Kamera</button><button type="button" class="pill" data-act="mfoto">'+'Galeri</button></div></section>';
+  else if(canEdit())h+='<section class="fkol k1"><div class="cap fno"><i>1</i>Foto</div><div id="fsfoto">'+fotoEditHtml(f)+'</div></section>';
   /* 2. Temuan */
-  h+='<div class="cap fno"><i>2</i>Temuan</div><div class="row dikte" id="mUr"><textarea id="mU" aria-label="Temuan" placeholder="Apa temuannya?">'+esc(f.uraian)+'</textarea></div>';
+  h+='<section class="fkol k2"><div class="cap fno"><i>2</i>Temuan</div><div class="row dikte" id="mUr"><textarea id="mU" aria-label="Temuan" placeholder="Apa temuannya? Singkat; rincian di site memo">'+esc(f.uraian)+'</textarea></div>';
   h+='<div class="cap">Seberapa parah?</div><div class="sev" role="group" aria-label="Tingkat">'+TINGKAT.map(function(x,i){return '<button type="button" class="s'+i+(x===f.tingkat?' on':'')+'" data-act="wsev" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div>';
   /* 3. Lokasi: satu baris dan Ganti; terbuka bila belum lengkap */
-  h+='</div><div class="fkol"><div class="cap fno"><i>3</i>Lokasi</div>';
+  h+='</section><section class="fkol k3'+(bukaL?' buka':'')+'"><div class="cap fno"><i>3</i>Lokasi</div>';
   if(baru){
-    var lengkap=!!(f.gedung&&f.lantai&&(f.lok!=='ruang'||f.ruang));
-    if(!lengkap)f.bukaLok=true;
+    if(!lengkapL)f.bukaLok=true;
     if(!f.bukaLok)h+='<div class="row fix lokbaris"><div>'+esc(wLokTeks(f))+'</div><button type="button" class="pill" data-act="fganti">Ganti</button></div>';
     else{
       var o=wTerakhir();
@@ -2941,7 +2946,7 @@ function fSatuHtml(m){
   var all=regDaftar('elemen',f.bidang),arr=Object.keys(all).map(function(k){return all[k]}).sort(function(x,y){return (y.n-x.n)||(y.t-x.t)||L.bandingNama(x.nama,y.nama)}),top=arr.slice(0,4).map(function(e){return e.nama});
   if(f.elemen&&top.every(function(n){return L.kunci(n)!==L.kunci(f.elemen)}))top.unshift(f.elemen);
   var ringkas=[f.elemen,tg.ok&&tg.teks?tg.teks:''].filter(Boolean).join(' ');
-  h+='<details class="ftambah"'+(f.bukaTambah||f.bukaEl||f.bukaTitik?' open':'')+'><summary><i class="fnoi">4</i>Tambahan &middot; <span id="ftgl">'+esc(tglPendek(f.tgl))+'</span>'+(ringkas?' &middot; '+esc(ringkas):'')+'</summary>';
+  h+='</section><section class="fkol k4'+(f.bukaTitik||f.bukaEl?' buka':'')+'"><details class="ftambah"'+(f.bukaTambah!==false?' open':'')+'><summary><i class="fnoi">4</i>Tambahan &middot; <span id="ftgl">'+esc(tglPendek(f.tgl))+'</span>'+(ringkas?' &middot; '+esc(ringkas):'')+'</summary>';
   h+='<div class="cap">Elemen <small>(opsional)</small></div><div class="epil">'+top.map(function(n){return '<button type="button" class="chip'+(L.kunci(n)===L.kunci(f.elemen)?' on blue':'')+'" data-act="welpick" data-v="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+
     '<button type="button" class="chip dash" data-act="'+(f.bukaEl?'wtutupel':'welbuka')+'">'+(f.bukaEl?'Tutup daftar':(arr.length>=8?'Semua / cari':'+ Elemen lain'))+' &rsaquo;</button></div>';
   if(f.bukaEl)h+='<div id="elsek"><div class="sbar"><span class="si">'+ic('search')+'</span><input type="text" id="elq" class="sinp" maxlength="60" autocomplete="off" placeholder="Cari atau ketik elemen baru" value="'+esc(f.elq||'')+'"></div><div id="ell">'+wElemenList(f)+'</div></div>';
@@ -2957,7 +2962,7 @@ function fSatuHtml(m){
       h+='<div id="fpem" class="note"></div><div id="fprev" class="note"></div><button type="button" class="btn sec" data-act="wtitikok">Selesai isi titik</button></div>';
     }else h+='<button type="button" class="row titikrow" data-act="wtitik"><span class="lbl">Titik ('+esc(f.mode)+')</span><div>'+(tg.ok&&tg.teks?esc(tg.teks):'<span class="mute">Belum diisi (opsional)</span>')+'</div><svg class="chev" viewBox="0 0 12 18"><path d="M3 3l6 6-6 6"/></svg></button>';
   }
-  h+='<label class="row"><span class="lbl">Tanggal temuan</span><input type="date" id="mD" value="'+esc(f.tgl)+'"></label></details></div></div>';
+  h+='<label class="row"><span class="lbl">Tanggal temuan</span><input type="date" id="mD" value="'+esc(f.tgl)+'"></label></details></section></div>';
   h+='<div class="fkaki"><button type="button" class="btn rect" data-act="msimpan">Simpan</button>'+(baru?'<button type="button" class="btn sec" data-act="msimpanlagi">Simpan &amp; tambah lagi</button>':'<button type="button" class="btn sec" data-act="mtutup">Batal</button>')+'</div>';
   return h+'</div></div>';
 }
@@ -2992,7 +2997,7 @@ function fHtml(m){
   }
   h+='<section class="group"><div class="list">'+
     '<label class="row"><span class="lbl">Tanggal temuan</span><input type="date" id="mD" value="'+esc(f.tgl)+'"></label>'+
-    (f.lama?'':fDetailHtml(f))+'<label class="row" id="mUr"><span class="lbl">Temuan / catatan</span><textarea id="mU" placeholder="Tulis atau dikte temuan dengan mikrofon keyboard">'+esc(f.uraian)+'</textarea></label></div></section>';
+    (f.lama?'':fDetailHtml(f))+'<label class="row" id="mUr"><span class="lbl">Temuan / catatan</span><textarea id="mU" placeholder="Temuan singkat; rincian di site memo">'+esc(f.uraian)+'</textarea></label></div></section>';
   if(f.id&&canEdit())h+='<section class="group pad"><div id="fsfoto">'+fotoEditHtml(f)+'</div></section>';
   if(!f.id){
     h+='<section class="group pad"><div class="cap" style="margin-bottom:8px">Foto Before</div>'+
@@ -3437,8 +3442,7 @@ async function onClick(ev){
       var r3=await work('Menghapus...',function(){return api('defect_hapus',{id:dd.id})});
       if(r3){var awal=kartuPosisi();await kartuKeluar(dd.id);dropDefect(dd.id,dd.ruanganId);if(isAdmin())toastAksi('Temuan dihapus.','Urungkan',function(){urungkanHapus(dd)});else toast('Temuan dihapus.');render();kartuNaik(awal)}return;
     }
-    case 'fpilih': {var fp=S.modal&&S.modal.f;if(fp){fp.pilihFoto=el.getAttribute('data-j');fotoEditRefresh()}return}
-    case 'fadd': {var fa=S.modal&&S.modal.f;if(!fa)return;fa.pilihFoto=null;var fj=el.getAttribute('data-j')==='after'?'after':'before';pick(!!el.getAttribute('data-cam'),function(items){fotoCoret(fa.id,items,fj)});return}
+    case 'fadd': {var fa=S.modal&&S.modal.f;if(!fa)return;var fj=el.getAttribute('data-j')==='after'?'after':'before';pick(!!el.getAttribute('data-cam'),function(items){fotoCoret(fa.id,items,fj)});return}
     case 'fotoafter': return openModal({t:'fotoafter',f:{id:id,hanyaFoto:true}});
     case 'fcoret': {var fc=S.modal&&S.modal.f;if(!fc)return;readForm();return coretTersimpan({d:fc.id,j:el.getAttribute('data-j')==='after'?'after':'before',f:el.getAttribute('data-f')})}
     case 'fdel': {var fd=S.modal&&S.modal.f;if(fd){fd.hapusFoto=el.getAttribute('data-f');fotoEditRefresh()}return}
@@ -3757,7 +3761,7 @@ async function ambilMulai(){
 }
 function aturPengguna(u){
   S.user={nama:u.nama,peran:u.peran,qc:u.qc||'',ta:u.ta||0,qcBidang:u.qcBidang||''};
-  var v=lsGet('dl-view');S.view=((v==='rekap'||v==='verif')&&u.peran!=='PJ')||(v==='perbaikan'&&u.peran==='PJ')||(v==='kelola'&&u.peran==='ADMIN')||(v==='memo'&&M_&&M_.punyaTab(u))?v:'form';
+  var v=lsGet('dl-view');S.view=((v==='rekap'||v==='verif')&&u.peran!=='PJ')||(v==='rekap'&&u.peran==='PJ'&&u.qc==='YA')||(v==='perbaikan'&&u.peran==='PJ')||(v==='kelola'&&u.peran==='ADMIN')||(v==='memo'&&M_&&M_.punyaTab(u))?v:'form';
   if(u.peran==='PPK')S.view=v==='form'?'form':'rekap';   // PPK: Rekap layar pertama
   if(S.view!=='form'&&S.hist[S.hist.length-1]!=='view')hpush('view');
   try{var sv=JSON.parse(lsGet('dl-sel')||'null');if(sv&&sv.g)S.sel=sv}catch(e){}
@@ -4460,7 +4464,7 @@ async function exportZip(){
 
   /* ---------- isian narasi ---------- */
 
-  var NARASI = { mU: 2000, mAkt: 3000, mSeh: 3000, tTL: 3000, sTL: 3000, mCat: 1000, vC: 1000 };
+  var NARASI = { mU: 150, mAkt: 3000, mSeh: 3000, tTL: 3000, sTL: 3000, mCat: 1000, vC: 1000 };
   function ctxNarasi() {
     var m = S.modal || {};
     if (m.f) return m.f.id || 'baru';

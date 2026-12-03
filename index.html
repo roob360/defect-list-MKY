@@ -1472,14 +1472,46 @@
   .lokbaris{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .ftambah{ margin-top:12px; } .ftambah > summary{ min-height:44px; display:flex; align-items:center; gap:4px; font-weight:600; cursor:pointer; }
   .ftambah > * + *{ margin-top:10px; } .ftambah > summary::after{ content:"›"; margin-left:auto; font-size:22px; color:var(--label2); } .ftambah[open] > summary::after{ transform:rotate(90deg); }
+  /* v2.2: empat kartu bento. HP satu kolom; tablet Foto penuh, Temuan|Lokasi, Tambahan penuh; desktop Foto+Temuan, Lokasi+Tambahan. Kartu yang terbuka melebar satu baris. */
+  .sheet.wz.satu .fcols{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+  .sheet.wz.satu .fkol{ min-width:0; padding:20px; border:1px solid var(--sep); border-radius:22px; }
+  .sheet.wz.satu .fkol.k2{ display:flex; flex-direction:column; }
+  .sheet.wz.satu .fkol.k2 .row.dikte{ flex:1; align-items:stretch; } .sheet.wz.satu .fkol.k2 .row.dikte > textarea{ min-height:72px; }
+  .sheet.wz.satu .fkol.k4 > .ftambah{ margin-top:0; }
+  .ftambahfoto{ background:none; } .ftambahfoto button{ font-size:26px; font-weight:400; }
+  .fgrid .thumb .x{ top:3px; right:3px; width:24px; height:24px; line-height:24px; } .fgrid .thumb .x::after{ inset:-3px; }   /* foto sempit di kartu: area ✕ tidak menutupi titik tengah (tempat memulai geser) */
+  .sheet.wz.satu .fblok .pbtn{ padding-top:10px; } .sheet.wz.satu .pbtn > .pill:first-child{ background:var(--blue); color:#fff; } .sheet.wz.satu .fblok .fket{ padding-top:8px; }
+  .sheet.wz.satu .fkol.k2 textarea.narasi, .sheet.wz.satu .fkol.k2 .row.dikte > textarea{ flex:1 1 auto; }   /* isian mengisi kartu; tombol Perbesar tetap di dasar isian */
+  .sheet.wz.satu .phs{ display:block; padding:0; } .sheet.wz.satu .phs .none{ aspect-ratio:auto; min-height:0; height:96px; } .sheet.wz.satu .phs .thumbs{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .sheet.wz.satu .dropz{ padding:14px 16px; }
+  .sheet.wz.satu .phs .thumbs{ gap:10px; } .sheet.wz.satu .phs .thumb, .sheet.wz.satu .phs .ftambahfoto{ aspect-ratio:4/3; }
+  .sheet.wz.satu .fblok{ display:flex; flex-direction:column; margin-bottom:12px; } .sheet.wz.satu .fblok .pbtn{ margin-top:auto; }   /* tombol Before dan After sejajar di dasar blok */
+  .sheet.wz.satu .fkol .row:has(> .pill:only-child){ min-height:0; padding:0; background:none; box-shadow:none; }   /* Pindahkan temuan: pil saja, tanpa kotak */
+  @media (min-width:768px){
+    .sheet.wz.satu .fcols{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .sheet.wz.satu .fkol.k1, .sheet.wz.satu .fkol.k4, .sheet.wz.satu .fkol.k3.buka, .sheet.wz.satu .fcols.nofoto .k2{ grid-column:1/-1; }
+  }
+  @media (min-width:768px){   /* Lokasi terbuka: Gedung, Lantai, Ruangan berjajar */
+    .sheet.wz.satu .fkol.k3.buka{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .sheet.wz.satu .fkol.k3.buka > *{ grid-column:1/-1; margin:0; }
+    .sheet.wz.satu .fkol.k3.buka > .row:has(#gedung), .sheet.wz.satu .fkol.k3.buka > .row:has(#lantai), .sheet.wz.satu .fkol.k3.buka > .row:has(#ruang){ grid-column:span 1; }
+  }
+  @media (min-width:768px) and (max-width:1099.98px){ .sheet.wz.satu .fcols:has(.k3.buka) .k2{ grid-column:1/-1; } }   /* tablet: Lokasi terbuka, Temuan satu baris penuh */
+  @media (min-width:1100px){
+    .sheet.wz.satu .fcols{ grid-template-columns:repeat(12,minmax(0,1fr)); }
+    .sheet.wz.satu .fkol.k1{ grid-column:span 8; } .sheet.wz.satu .fkol.k2{ grid-column:span 4; }
+    .sheet.wz.satu .fkol.k3, .sheet.wz.satu .fkol.k4{ grid-column:span 6; }
+    .sheet.wz.satu .fkol.k3.buka, .sheet.wz.satu .fkol.k4.buka, .sheet.wz.satu .fcols:has(.k3.buka) .k4, .sheet.wz.satu .fcols:has(.k4.buka) .k3, .sheet.wz.satu .fcols.nofoto .k2{ grid-column:1/-1; }
+    .sheet.wz.satu #fsfoto{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; } .sheet.wz.satu #fsfoto > .fket{ grid-column:1/-1; }
+  }
   @media (min-width:768px){
     .ov .sheet.wz.satu{ max-width:960px; height:auto; max-height:90vh; max-height:90dvh; border-radius:28px; padding:20px 24px 0; }
     .ov .sheet.wz.satu > *{ max-width:none; }
-    .sheet.wz.satu .fcols{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; align-items:start; }
     .sheet.wz.satu .fkaki{ bottom:0; margin-bottom:0; padding-bottom:20px; flex-direction:row-reverse; }
     .sheet.wz.satu .fkaki > .btn{ flex:1; }
     .ov:has(> .sheet.wz.satu){ align-items:center; padding:24px; }
   }
+  @media (min-width:1100px){ .ov .sheet.wz.satu{ max-width:1180px; } }
 
   /* isian narasi */
   .row:has(> textarea.narasi){ flex-direction:column; align-items:stretch; }

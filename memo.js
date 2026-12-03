@@ -674,7 +674,7 @@
   var ST_URUT = ['MENUNGGU TTD MK', 'TERBIT', 'TINDAK LANJUT', 'PEMERIKSAAN II', 'PERALIHAN', 'CLOSE'];
   function simpanMode(v) { try { localStorage.setItem('dl-rekap', v); } catch (e) { } }
   function rekapToggle() {
-    if (!C.canEdit() && !(C.S.user && C.S.user.peran === 'PPK')) return '';
+    if (!C.canEdit() && !(C.S.user && (C.S.user.peran === 'PPK' || (C.S.user.peran === 'PJ' && C.S.user.qc === 'YA')))) return '';   // PPK dan QC PJ: Rekap hanya melihat
     var m = C.S.rekapMode === 'memo', n = D.daftar ? D.daftar.filter(function (x) { return x.status !== 'BATAL'; }).length : 0;
     return '<div class="chips rkmode" role="group" aria-label="Rekap"><button type="button" class="chip' + (m ? '' : ' on') + '" data-act="memorekapmode" data-v="temuan">Temuan</button><button type="button" class="chip' + (m ? ' on' : '') + '" data-act="memorekapmode" data-v="memo">Memo' + (n ? ' ' + n : '') + '</button></div>';
   }
